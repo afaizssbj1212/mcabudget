@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Malaysian Cricket Association (MCA) - Budget Generator System</title>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- ExcelJS & FileSaver for styled editable Excel (.xlsx) with embedded MCA Logo -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <style>
+        /* ==========================================================================
+           CSS Variables & Design System (Modern Corporate Sports Palette)
+           ========================================================================== */
+        :root {
+            --primary: #0b2240;         /* Deep Navy Blue (MCA Corporate) */
+            --primary-light: #183a66;
+            --primary-soft: #eef4fb;
+            --accent: #e11d48;          /* MCA Crimson Red */
+            --gold: #d97706;            /* Championship Gold */
+            --gold-hover: #b45309;
+            --bg-body: #eef2f6;
+            --bg-surface: #ffffff;
+            --bg-subtle: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --border-light: #e2e8f0;
+            --success: #059669;
+            --success-hover: #047857;
+            --danger: #dc2626;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.1), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at top right, #e2e8f0 0%, #eef2f6 45%, #f8fafc 100%);
+            color: var(--text-main);
+            line-height: 1.55;
+            padding-bottom: 4.5rem;
+            min-height: 100vh;
+        }
+
+        /* ==========================================================================
+           Top Navigation & Action Toolbar (Glassmorphic Sticky Header)
+           ========================================================================== */
+        .app-navbar {
+            background: rgba(11, 34, 64, 0.96);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #ffffff;
+            padding: 0.9rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(11, 34, 64, 0.2);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .brand-badge {
+            background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.72rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            box-shadow: 0 2px 8px rgba(225, 29, 72, 0.35);
+        }
+
+        .brand-title h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            align-items: center;
+        }
+
+        /* ==========================================================================
+           Buttons
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            padding: 0.58rem 1.05rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border-radius: var(--radius-sm);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);
+        }
+        .btn-primary:hover {
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+        }
+        .btn-success:hover {
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
+        }
+
+        .btn-outline-light {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+        .btn-outline-light:hover {
+            background-color: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: var(--primary);
+            border-color: var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-secondary:hover {
+            background-color: var(--primary-soft);
+            border-color: var(--primary-light);
+        }
+
+        .btn-danger-ghost {
+            background: transparent;
+            color: #94a3b8;
+            padding: 0.38rem 0.55rem;
+            border-radius: 6px;
+        }
+        .btn-danger-ghost:hover {
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        /* ==========================================================================
+           Live Summary KPI Bar
+           ========================================================================== */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.25rem;
+        }
+
+        .summary-ribbon {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .summary-card {
+            background: var(--bg-surface);
+            border-radius: var(--radius-md);
+            padding: 1.15rem 1.4rem;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--primary);
+        }
+
+        .summary-card.accent-gold::after { background: var(--gold); }
+        .summary-card.accent-green::after { background: var(--success); }
+
+        .summary-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .summary-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.02em;
+        }
+
+        .summary-card.accent-green .summary-value {
+            color: var(--success);
+        }
+
+        .summary-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .summary-card.accent-gold .summary-icon {
+            background: #fef3c7;
+            color: var(--gold);
+        }
+
+        .summary-card.accent-green .summary-icon {
+            background: #d1fae5;
+            color: var(--success);
+        }
+
+        /* ==========================================================================
+           Main Document Container (Executive Paper Sheet Aesthetic)
+           ========================================================================== */
+        .document-sheet {
+            background: var(--bg-surface);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 2.75rem;
+            border: 1px solid rgba(203, 213, 225, 0.7);
+            margin-bottom: 2.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .document-sheet::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #0b2240 0%, #1e40af 50%, #e11d48 78%, #facc15 100%);
+        }
+
+        /* ==========================================================================
+           Official Letterhead Section
+           ========================================================================== */
+        .letterhead {
+            display: grid;
+            grid-template-columns: 145px 1fr 145px;
+            align-items: center;
+            gap: 1.5rem;
+            padding-bottom: 1.75rem;
+            border-bottom: 2px solid var(--border-light);
+            margin-bottom: 2rem;
+        }
+
+        .logo-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .logo-box {
+            width: 120px;
+            height: 125px;
+            border-radius: var(--radius-md);
+            border: 1.5px dashed transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .logo-box:hover {
+            border-color: var(--gold);
+            background: #fffbeb;
+            transform: scale(1.02);
+        }
+
+        .logo-box img, .logo-box svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 4px;
+        }
+
+        .logo-hint {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-top: 0.35rem;
+            text-align: center;
+            opacity: 0.85;
+        }
+
+        .letterhead-center {
+            text-align: center;
+        }
+
+        .association-name {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        .program-meta-grid {
+            margin-top: 1.25rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 1.15rem 1.4rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+            text-align: left;
+            box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        .meta-row {
+            display: grid;
+            grid-template-columns: 135px 1fr;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .meta-row label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .meta-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        /* ==========================================================================
+           Form Inputs & Table Styles
+           ========================================================================== */
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 0.52rem 0.72rem;
+            font-size: 0.875rem;
+            color: var(--text-main);
+            background-color: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            transition: all 0.18s ease;
+        }
+
+        input:hover, select:hover {
+            border-color: #94a3b8;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(11, 34, 64, 0.12);
+        }
+
+        .section-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.85rem;
+            margin-bottom: 1.15rem;
+        }
+
+        .section-title {
+            font-size: 1.12rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            letter-spacing: -0.01em;
+        }
+
+        .section-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+        }
+
+        thead {
+            background: linear-gradient(180deg, #0f294a 0%, #0b2240 100%);
+            color: #ffffff;
+        }
+
+        th {
+            padding: 0.85rem 0.7rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            text-align: left;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        th.text-center, td.text-center { text-align: center; }
+        th.text-right, td.text-right { text-align: right; }
+
+        td {
+            padding: 0.6rem 0.65rem;
+            border-bottom: 1px solid var(--border-light);
+            border-right: 1px solid var(--border-light);
+            vertical-align: middle;
+            font-size: 0.875rem;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        .cell-computed {
+            font-weight: 700;
+            color: var(--primary);
+            background-color: #f8fafc;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        tfoot tr {
+            background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+            font-weight: 800;
+        }
+
+        tfoot td {
+            padding: 0.95rem 0.8rem;
+            font-size: 0.95rem;
+            color: var(--primary);
+            border-top: 2px solid var(--primary);
+        }
+
+        .grand-total-amount {
+            font-size: 1.18rem;
+            color: var(--success);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .formula-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            background: var(--bg-subtle);
+            padding: 0.45rem 0.85rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-light);
+            margin-bottom: 1.5rem;
+        }
+
+        /* ==========================================================================
+           Signatories (Prepared By & Approved By)
+           ========================================================================== */
+        .signatories-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.25rem;
+            margin-top: 2.25rem;
+            padding-top: 1.75rem;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .signatory-box {
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            padding: 1.4rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .signatory-label {
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            display: block;
+        }
+
+        .signature-line {
+            border-bottom: 1.5px dashed #94a3b8;
+            height: 2.25rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .signatory-fields {
+            display: grid;
+            gap: 0.55rem;
+        }
+
+        /* ==========================================================================
+           Modal / Toast Notification
+           ========================================================================== */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--primary);
+            color: #fff;
+            padding: 0.9rem 1.35rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            font-size: 0.875rem;
+            font-weight: 600;
+            z-index: 999;
+            transform: translateY(150%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-left: 4px solid var(--gold);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+        }
+
+        /* Modal for Offline File Import / Share */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 500;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            max-width: 520px;
+            width: 100%;
+            padding: 1.85rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-light);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .share-link-box {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        /* ==========================================================================
+           Responsive Breakpoints
+           ========================================================================== */
+        @media (max-width: 960px) {
+            .summary-ribbon {
+                grid-template-columns: 1fr;
+                gap: 0.85rem;
+            }
+            .letterhead {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .letterhead-spacer {
+                display: none;
+            }
+            .meta-split {
+                grid-template-columns: 1fr;
+            }
+            .signatories-grid {
+                grid-template-columns: 1fr;
+                gap: 1.25rem;
+            }
+            .document-sheet {
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .meta-row {
+                grid-template-columns: 1fr;
+            }
+            .app-navbar {
+                padding: 0.75rem 1rem;
+            }
+            .document-sheet {
+                padding: 1.15rem;
+            }
+        }
+
+        /* ==========================================================================
+           Print & Offline PDF Styling
+           ========================================================================== */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            body {
+                background: #fff !important;
+                padding: 0 !important;
+                color: #000 !important;
+                font-size: 10pt !important;
+            }
+            .app-navbar, .no-print, .btn, .logo-hint, .letterhead-spacer, .summary-ribbon, .section-badge, .formula-note {
+                display: none !important;
+            }
+            .document-sheet::before {
+                display: none !important;
+            }
+            .container {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .document-sheet {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                page-break-after: always;
+            }
+            .document-sheet:last-child {
+                page-break-after: auto;
+            }
+            .letterhead {
+                display: grid !important;
+                grid-template-columns: 95px 1fr !important;
+                align-items: center !important;
+                gap: 12px !important;
+                padding-bottom: 10px !important;
+                border-bottom: 2px solid #000 !important;
+                margin-bottom: 14px !important;
+            }
+            .logo-box {
+                width: 85px !important;
+                height: 95px !important;
+                border: none !important;
+            }
+            .letterhead-center {
+                text-align: center !important;
+                padding-right: 45px;
+            }
+            .association-name {
+                font-size: 14pt !important;
+                color: #000 !important;
+                font-weight: 800 !important;
+                margin-bottom: 6px !important;
+            }
+            .program-meta-grid {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin-top: 4px !important;
+                text-align: center !important;
+                gap: 2px !important;
+            }
+            .meta-row {
+                display: block !important;
+                text-align: center !important;
+            }
+            .meta-row label {
+                display: none !important;
+            }
+            .meta-split {
+                display: block !important;
+            }
+            #programTitle {
+                font-size: 11pt !important;
+                font-weight: 700 !important;
+                text-align: center !important;
+                text-transform: uppercase;
+            }
+            #programDate, #programVenue {
+                font-size: 9.5pt !important;
+                font-weight: 600 !important;
+                text-align: center !important;
+            }
+            .section-title {
+                font-size: 11pt !important;
+                color: #000 !important;
+                text-transform: uppercase;
+                margin-bottom: 6px !important;
+            }
+            .table-responsive {
+                border: none !important;
+                box-shadow: none !important;
+                overflow: visible !important;
+            }
+            table {
+                min-width: 100% !important;
+                border: 1px solid #000 !important;
+            }
+            thead {
+                background: #d9e1f2 !important;
+                color: #000 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            th {
+                color: #000 !important;
+                border: 1px solid #000 !important;
+                padding: 5px 6px !important;
+                font-size: 8.5pt !important;
+                font-weight: 700 !important;
+            }
+            td {
+                border: 1px solid #000 !important;
+                padding: 4px 6px !important;
+                font-size: 9pt !important;
+                color: #000 !important;
+            }
+            tbody tr:nth-child(even), .cell-computed {
+                background-color: transparent !important;
+                color: #000 !important;
+            }
+            tfoot tr {
+                background: #f2f2f2 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            tfoot td {
+                border: 1px solid #000 !important;
+                color: #000 !important;
+                font-size: 9.5pt !important;
+                padding: 6px !important;
+            }
+            .grand-total-amount {
+                color: #000 !important;
+                font-size: 10pt !important;
+            }
+            input, select {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                color: #000 !important;
+                appearance: none;
+                -webkit-appearance: none;
+            }
+            .signatories-grid {
+                border-top: none !important;
+                margin-top: 24px !important;
+                padding-top: 0 !important;
+                gap: 40px !important;
+            }
+            .signatory-box {
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+            .signatory-label {
+                color: #000 !important;
+                margin-bottom: 35px !important;
+            }
+            .signature-line {
+                border-bottom: 1px solid #000 !important;
+                width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Navigation & Action Toolbar -->
+    <header class="app-navbar no-print">
+        <div class="brand-title">
+            <span class="brand-badge">MCA Finance</span>
+            <h1>Budget & Disbursement Generator</h1>
+        </div>
+        <div class="toolbar-actions">
+            <button type="button" class="btn btn-success" id="btnExportExcel" title="Download editable .xlsx Excel workbook">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                Export Editable Excel (.xlsx)
+            </button>
+            <button type="button" class="btn btn-primary" id="btnShareModal" title="Share online link or offline file">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                Share (Online / Offline)
+            </button>
+            <button type="button" class="btn btn-outline-light" onclick="window.print()" title="Print or Save as PDF">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                Print / PDF
+            </button>
+            <button type="button" class="btn btn-outline-light" id="btnResetData" title="Reset to default sample data">
+                Reset
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Quick Live Summary Ribbon (Screen Only) -->
+        <div class="summary-ribbon no-print">
+            <div class="summary-card">
+                <div>
+                    <div class="summary-label">Total Expenditure Items</div>
+                    <div class="summary-value" id="summaryItemCount">6 Items</div>
+                </div>
+                <div class="summary-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
+                </div>
+            </div>
+            <div class="summary-card accent-green">
+                <div>
+                    <div class="summary-label">Main Budget Grand Total</div>
+                    <div class="summary-value" id="summaryBudgetTotal">RM 0.00</div>
+                </div>
+                <div class="summary-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                </div>
+            </div>
+            <div class="summary-card accent-gold">
+                <div>
+                    <div class="summary-label">Appendix Disbursement Total</div>
+                    <div class="summary-value" id="summaryAppendixTotal">RM 0.00</div>
+                </div>
+                <div class="summary-icon">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- =====================================================================
+             SHEET 1: OFFICIAL MCA BUDGET PROPOSAL
+             ===================================================================== -->
+        <section class="document-sheet" id="mainBudgetSheet">
+            <!-- Letterhead: Logo Left, Association Name Center, Program Details Below -->
+            <div class="letterhead">
+                <!-- Left: MCA Logo (Editable Upload + Official Transparent SVG Logo) -->
+                <div class="logo-wrapper">
+                    <div class="logo-box" id="logoContainer" title="Click to upload custom MCA Logo">
+                        <img id="mcaLogoImg" src="" alt="MCA Logo" style="display:none;">
+                        <!-- Official Malaysia Cricket Transparent Vector Logo -->
+                        <svg id="mcaDefaultSvg" viewBox="0 0 220 265" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <clipPath id="mcaCircleClip">
+                                    <circle cx="110" cy="105" r="96"/>
+                                </clipPath>
+                            </defs>
+                            <!-- Red Circle with Diagonal White & Yellow Stripes -->
+                            <g clip-path="url(#mcaCircleClip)">
+                                <circle cx="110" cy="105" r="96" fill="#eb2127"/>
+                                <g transform="rotate(-29 110 105)">
+                                    <rect x="-20" y="96" width="260" height="28" fill="#ffffff"/>
+                                    <rect x="-20" y="102" width="260" height="5" fill="#fff200"/>
+                                    <rect x="-20" y="113" width="260" height="5" fill="#fff200"/>
+                                </g>
+                            </g>
+                            <!-- White Outlines for Bails & Stumps -->
+                            <rect x="58" y="39" width="48" height="22" fill="#ffffff"/>
+                            <rect x="114" y="39" width="48" height="22" fill="#ffffff"/>
+                            <rect x="58" y="65" width="28" height="145" fill="#ffffff"/>
+                            <rect x="96" y="65" width="28" height="145" fill="#ffffff"/>
+                            <rect x="134" y="65" width="28" height="145" fill="#ffffff"/>
+                            <!-- Re-apply Circle Clip to Bottom of Stumps -->
+                            <g clip-path="url(#mcaCircleClip)">
+                                <!-- Navy Blue Bails -->
+                                <rect x="63" y="44" width="38" height="12" fill="#23287a"/>
+                                <rect x="119" y="44" width="38" height="12" fill="#23287a"/>
+                                <!-- Navy Blue Stumps -->
+                                <rect x="63" y="70" width="18" height="135" fill="#23287a"/>
+                                <rect x="101" y="70" width="18" height="135" fill="#23287a"/>
+                                <rect x="139" y="70" width="18" height="135" fill="#23287a"/>
+                            </g>
+                            <!-- MALAYSIA CRICKET Typography -->
+                            <text x="110" y="232" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="900" fill="#000000" text-anchor="middle" letter-spacing="0.5">MALAYSIA</text>
+                            <text x="110" y="258" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="900" fill="#000000" text-anchor="middle" letter-spacing="0.5">CRICKET</text>
+                        </svg>
+                    </div>
+                    <input type="file" id="logoInput" accept="image/*" style="display:none;">
+                    <span class="logo-hint no-print">Click logo to upload</span>
+                </div>
+
+                <!-- Center: Association Name & Program Details Below -->
+                <div class="letterhead-center">
+                    <h2 class="association-name">Malaysian Cricket Association (MCA)</h2>
+
+                    <div class="program-meta-grid">
+                        <div class="meta-row">
+                            <label for="programTitle">Program Title:</label>
+                            <input type="text" id="programTitle" value="MCA National T20 Championship & High Performance Camp 2026" placeholder="Enter Program / Tournament Title">
+                        </div>
+                        <div class="meta-split">
+                            <div class="meta-row">
+                                <label for="programDate">Date:</label>
+                                <input type="text" id="programDate" value="15 - 20 December 2026" placeholder="e.g. 15 - 20 Dec 2026">
+                            </div>
+                            <div class="meta-row">
+                                <label for="programVenue">Venue:</label>
+                                <input type="text" id="programVenue" value="Bayuemas Oval, Klang, Selangor" placeholder="Enter Venue / Location">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Balance Spacer -->
+                <div class="letterhead-spacer" aria-hidden="true"></div>
+            </div>
+
+            <!-- Budget Item List Section -->
+            <div class="section-header">
+                <h3 class="section-title"><span class="section-badge">1</span> Budget Expenditure Breakdown</h3>
+                <button type="button" class="btn btn-secondary no-print" id="btnAddBudgetRow">
+                    + Add Budget Item
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table id="budgetTable">
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 50px;">No</th>
+                            <th style="min-width: 240px;">Particulars</th>
+                            <th class="text-center" style="width: 90px;">Unit</th>
+                            <th class="text-right" style="width: 120px;">Cost (RM)</th>
+                            <th class="text-center" style="width: 85px;">Days</th>
+                            <th class="text-center" style="width: 125px;">Total Matches<br><span style="font-size:0.65rem; font-weight:400; opacity:0.85;">(If Applicable)</span></th>
+                            <th class="text-right" style="width: 140px;">Total (RM)</th>
+                            <th class="text-center no-print" style="width: 55px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="budgetTableBody">
+                        <!-- Dynamic Budget Rows Rendered via JS -->
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="6" class="text-right">GRAND TOTAL (MYR)</td>
+                            <td class="text-right grand-total-amount" id="budgetGrandTotal">RM 0.00</td>
+                            <td class="no-print"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div class="formula-note no-print">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <span>Formula Note: Row Total = Unit × Cost × Days × (Total Matches if &gt; 0, otherwise 1). Leave "Total Matches" as 0 or blank if not match-based.</span>
+            </div>
+
+            <!-- Signatories: Prepared By & Approved By -->
+            <div class="signatories-grid">
+                <div class="signatory-box">
+                    <span class="signatory-label">Prepared By:</span>
+                    <div class="signature-line"></div>
+                    <div class="signatory-fields">
+                        <input type="text" id="preparedName" value="Ahmad Faizal bin Zulkifli" placeholder="Full Name">
+                        <input type="text" id="preparedDesignation" value="Tournament & Operations Executive, MCA" placeholder="Designation / Role">
+                        <input type="text" id="preparedDate" value="Date: 04 December 2026" placeholder="Date">
+                    </div>
+                </div>
+
+                <div class="signatory-box">
+                    <span class="signatory-label">Approved By:</span>
+                    <div class="signature-line"></div>
+                    <div class="signatory-fields">
+                        <input type="text" id="approvedName" value="Dato' Sri V. Mahalingam" placeholder="Full Name">
+                        <input type="text" id="approvedDesignation" value="Honorary Secretary / General Manager, MCA" placeholder="Designation / Role">
+                        <input type="text" id="approvedDate" value="Date: ____________________" placeholder="Date">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             SHEET 2: BUDGET APPENDIX (ALLOWANCE & DISBURSEMENT LIST)
+             ===================================================================== -->
+        <section class="document-sheet" id="appendixSheet">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title"><span class="section-badge">2</span> Budget Appendix: Officials, Players & Crew Allowance Schedule</h3>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.25rem; padding-left: 2.25rem;">
+                        Recipient bank details and payment disbursement breakdown for finance processing.
+                    </p>
+                </div>
+                <button type="button" class="btn btn-secondary no-print" id="btnAddAppendixRow">
+                    + Add Recipient
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table id="appendixTable">
+                    <thead>
+                        <tr>
+                            <th class="text-center" style="width: 50px;">No</th>
+                            <th style="min-width: 190px;">Full Name</th>
+                            <th style="min-width: 145px;">Role / Position</th>
+                            <th style="min-width: 145px;">IC / Passport No.</th>
+                            <th style="min-width: 135px;">Phone No.</th>
+                            <th style="min-width: 150px;">Bank Account No.</th>
+                            <th style="min-width: 155px;">Bank Name</th>
+                            <th class="text-right" style="width: 135px;">Payment Amount (RM)</th>
+                            <th class="text-center no-print" style="width: 55px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="appendixTableBody">
+                        <!-- Dynamic Appendix Rows Rendered via JS -->
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="7" class="text-right">TOTAL APPENDIX DISBURSEMENT (MYR)</td>
+                            <td class="text-right grand-total-amount" id="appendixGrandTotal">RM 0.00</td>
+                            <td class="no-print"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Share & Offline Backup Modal -->
+    <div class="modal-backdrop" id="shareModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Share & Offline Portability</h3>
+                <button type="button" class="btn btn-secondary" id="btnCloseModal" style="padding:0.25rem 0.6rem;">✕</button>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                <strong>1. Online Direct Link:</strong> Encodes your entire budget and appendix directly into a shareable URL that anyone can open and edit in their browser.
+            </p>
+            <div class="share-link-box">
+                <input type="text" id="shareUrlInput" readonly>
+                <button type="button" class="btn btn-primary" id="btnCopyUrl">Copy Link</button>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border-light); margin: 1.25rem 0;">
+
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                <strong>2. Offline File Exchange:</strong> Save a portable JSON/HTML snapshot to share via WhatsApp, Email, or USB without internet access.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+                <button type="button" class="btn btn-secondary" id="btnDownloadJson">Download Offline Data (.json)</button>
+                <label class="btn btn-secondary" style="cursor:pointer;">
+                    Load Offline Data (.json)
+                    <input type="file" id="importJsonInput" accept=".json" style="display:none;">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toastBox">Action completed successfully!</div>
+
+    <script>
+        /* ==========================================================================
+           Application State, Default Data & Core UI Rendering
+           ========================================================================== */
+        const STORAGE_KEY = 'mca_budget_generator_state_v1';
+
+        const MALAYSIAN_BANKS = [
+            'Maybank',
+            'CIMB Bank',
+            'Public Bank',
+            'RHB Bank',
+            'Hong Leong Bank',
+            'AmBank',
+            'Bank Islam',
+            'Bank Rakyat',
+            'Bank Muamalat',
+            'Affin Bank',
+            'Alliance Bank',
+            'OCBC Bank',
+            'UOB Malaysia',
+            'HSBC Bank',
+            'Standard Chartered',
+            'Agrobank',
+            'BSN (Bank Simpanan Nasional)'
+        ];
+
+        const defaultState = {
+            programTitle: 'MCA National T20 Championship & High Performance Camp 2026',
+            programDate: '15 - 20 December 2026',
+            programVenue: 'Bayuemas Oval, Klang, Selangor',
+            logoBase64: '',
+            budgetItems: [
+                { particulars: 'Ground Rental & Pitch Preparation (Bayuemas Oval)', unit: 1, cost: 1500.00, days: 6, matches: 0 },
+                { particulars: 'Match Officials & Umpires Allowance', unit: 4, cost: 200.00, days: 1, matches: 10 },
+                { particulars: 'Scorers & Live Streaming Crew Allowance', unit: 2, cost: 150.00, days: 1, matches: 10 },
+                { particulars: 'White Kookaburra Turf Cricket Balls (2 Balls/Match)', unit: 2, cost: 185.00, days: 1, matches: 10 },
+                { particulars: 'Meals & Refreshments (Players, Officials & Volunteers)', unit: 45, cost: 35.00, days: 6, matches: 0 },
+                { particulars: 'Medical & First Aid Standby Ambulance', unit: 1, cost: 450.00, days: 6, matches: 0 }
+            ],
+            appendixItems: [
+                { name: 'Ramesh Nair a/l Subramaniam', role: 'Match Referee', ic: '780412-10-5431', phone: '012-3456789', accountNo: '114253647586', bankName: 'Maybank', amount: 1500.00 },
+                { name: 'Muhammad Hafiz bin Roslan', role: 'Panel Umpire', ic: '850923-14-6123', phone: '013-9876543', accountNo: '7048291034', bankName: 'CIMB Bank', amount: 1000.00 },
+                { name: 'Viswanathan a/l Krishnan', role: 'Panel Umpire', ic: '820115-08-5219', phone: '016-2345678', accountNo: '3194827105', bankName: 'Public Bank', amount: 1000.00 },
+                { name: 'Nurul Aina binti Zulkarnain', role: 'Official Match Scorer', ic: '940618-01-5892', phone: '019-8765432', accountNo: '214029384712', bankName: 'RHB Bank', amount: 750.00 }
+            ],
+            preparedName: 'Ahmad Faizal bin Zulkifli',
+            preparedDesignation: 'Tournament & Operations Executive, MCA',
+            preparedDate: 'Date: 04 December 2026',
+            approvedName: "Dato' Sri V. Mahalingam",
+            approvedDesignation: 'Honorary Secretary / General Manager, MCA',
+            approvedDate: 'Date: ____________________'
+        };
+
+        let appState = JSON.parse(JSON.stringify(defaultState));
+
+        function showToast(message) {
+            const toast = document.getElementById('toastBox');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3200);
+        }
+
+        function formatCurrency(num) {
+            const val = Number(num) || 0;
+            return 'RM ' + val.toLocaleString('en-MY', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function calculateRowTotal(item) {
+            const unit = Number(item.unit) || 0;
+            const cost = Number(item.cost) || 0;
+            const days = Number(item.days) || 0;
+            const matches = Number(item.matches) || 0;
+            const matchMultiplier = matches > 0 ? matches : 1;
+            return unit * cost * days * matchMultiplier;
+        }
+
+        function saveState() {
+            appState.programTitle = document.getElementById('programTitle').value;
+            appState.programDate = document.getElementById('programDate').value;
+            appState.programVenue = document.getElementById('programVenue').value;
+            appState.preparedName = document.getElementById('preparedName').value;
+            appState.preparedDesignation = document.getElementById('preparedDesignation').value;
+            appState.preparedDate = document.getElementById('preparedDate').value;
+            appState.approvedName = document.getElementById('approvedName').value;
+            appState.approvedDesignation = document.getElementById('approvedDesignation').value;
+            appState.approvedDate = document.getElementById('approvedDate').value;
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.warn('Could not save state to localStorage:', e);
+            }
+        }
+
+        function updateBudgetTotals() {
+            let grandTotal = 0;
+            const rows = document.querySelectorAll('#budgetTableBody tr');
+            appState.budgetItems.forEach((item, index) => {
+                const rowTotal = calculateRowTotal(item);
+                grandTotal += rowTotal;
+                if (rows[index]) {
+                    const totalCell = rows[index].querySelector('.row-total-cell');
+                    if (totalCell) totalCell.textContent = formatCurrency(rowTotal);
+                }
+            });
+            document.getElementById('budgetGrandTotal').textContent = formatCurrency(grandTotal);
+            const sumBudgetEl = document.getElementById('summaryBudgetTotal');
+            const sumCountEl = document.getElementById('summaryItemCount');
+            if (sumBudgetEl) sumBudgetEl.textContent = formatCurrency(grandTotal);
+            if (sumCountEl) sumCountEl.textContent = `${appState.budgetItems.length} ${appState.budgetItems.length === 1 ? 'Item' : 'Items'}`;
+        }
+
+        function renderBudgetTable() {
+            const tbody = document.getElementById('budgetTableBody');
+            tbody.innerHTML = '';
+
+            appState.budgetItems.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                const rowTotal = calculateRowTotal(item);
+
+                tr.innerHTML = `
+                    <td class="text-center" style="font-weight:600;">${idx + 1}</td>
+                    <td><input type="text" data-field="particulars" value="${escapeHtml(item.particulars)}" placeholder="Item description"></td>
+                    <td><input type="number" min="0" step="1" class="text-center" data-field="unit" value="${item.unit}"></td>
+                    <td><input type="number" min="0" step="0.01" class="text-right" data-field="cost" value="${item.cost}"></td>
+                    <td><input type="number" min="0" step="1" class="text-center" data-field="days" value="${item.days}"></td>
+                    <td><input type="number" min="0" step="1" class="text-center" data-field="matches" value="${item.matches || ''}" placeholder="0"></td>
+                    <td class="text-right cell-computed row-total-cell">${formatCurrency(rowTotal)}</td>
+                    <td class="text-center no-print">
+                        <button type="button" class="btn btn-danger-ghost btn-remove-budget" title="Remove row">✕</button>
+                    </td>
+                `;
+
+                tr.querySelectorAll('input').forEach(input => {
+                    input.addEventListener('input', (e) => {
+                        const field = e.target.getAttribute('data-field');
+                        appState.budgetItems[idx][field] = field === 'particulars'
+                            ? e.target.value
+                            : (parseFloat(e.target.value) || 0);
+                        updateBudgetTotals();
+                        saveState();
+                    });
+                });
+
+                tr.querySelector('.btn-remove-budget').addEventListener('click', () => {
+                    if (appState.budgetItems.length <= 1) {
+                        showToast('At least one budget item row is required.');
+                        return;
+                    }
+                    appState.budgetItems.splice(idx, 1);
+                    renderBudgetTable();
+                    saveState();
+                });
+
+                tbody.appendChild(tr);
+            });
+
+            updateBudgetTotals();
+        }
+
+        function updateAppendixTotals() {
+            const total = appState.appendixItems.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+            document.getElementById('appendixGrandTotal').textContent = formatCurrency(total);
+            const sumAppEl = document.getElementById('summaryAppendixTotal');
+            if (sumAppEl) sumAppEl.textContent = formatCurrency(total);
+        }
+
+        function renderAppendixTable() {
+            const tbody = document.getElementById('appendixTableBody');
+            tbody.innerHTML = '';
+
+            appState.appendixItems.forEach((person, idx) => {
+                const tr = document.createElement('tr');
+                const bankOptions = MALAYSIAN_BANKS.map(bank =>
+                    `<option value="${escapeHtml(bank)}" ${person.bankName === bank ? 'selected' : ''}>${escapeHtml(bank)}</option>`
+                ).join('');
+
+                tr.innerHTML = `
+                    <td class="text-center" style="font-weight:600;">${idx + 1}</td>
+                    <td><input type="text" data-field="name" value="${escapeHtml(person.name)}" placeholder="Full Name"></td>
+                    <td><input type="text" data-field="role" value="${escapeHtml(person.role)}" placeholder="Role / Position"></td>
+                    <td><input type="text" data-field="ic" value="${escapeHtml(person.ic)}" placeholder="e.g. 900101-14-5678"></td>
+                    <td><input type="text" data-field="phone" value="${escapeHtml(person.phone || '')}" placeholder="e.g. 012-3456789"></td>
+                    <td><input type="text" data-field="accountNo" value="${escapeHtml(person.accountNo)}" placeholder="Account Number"></td>
+                    <td>
+                        <select data-field="bankName">
+                            <option value="">-- Select Bank --</option>
+                            ${bankOptions}
+                        </select>
+                    </td>
+                    <td><input type="number" min="0" step="0.01" class="text-right" data-field="amount" value="${person.amount}"></td>
+                    <td class="text-center no-print">
+                        <button type="button" class="btn btn-danger-ghost btn-remove-appendix" title="Remove recipient">✕</button>
+                    </td>
+                `;
+
+                tr.querySelectorAll('input, select').forEach(el => {
+                    el.addEventListener('input', (e) => {
+                        const field = e.target.getAttribute('data-field');
+                        appState.appendixItems[idx][field] = field === 'amount'
+                            ? (parseFloat(e.target.value) || 0)
+                            : e.target.value;
+                        updateAppendixTotals();
+                        saveState();
+                    });
+                });
+
+                tr.querySelector('.btn-remove-appendix').addEventListener('click', () => {
+                    if (appState.appendixItems.length <= 1) {
+                        showToast('At least one recipient row is required.');
+                        return;
+                    }
+                    appState.appendixItems.splice(idx, 1);
+                    renderAppendixTable();
+                    saveState();
+                });
+
+                tbody.appendChild(tr);
+            });
+
+            updateAppendixTotals();
+        }
+
+        function applyLogo() {
+            const imgEl = document.getElementById('mcaLogoImg');
+            const svgEl = document.getElementById('mcaDefaultSvg');
+            if (appState.logoBase64) {
+                imgEl.src = appState.logoBase64;
+                imgEl.style.display = 'block';
+                svgEl.style.display = 'none';
+            } else {
+                imgEl.src = '';
+                imgEl.style.display = 'none';
+                svgEl.style.display = 'block';
+            }
+        }
+
+        document.getElementById('logoContainer').addEventListener('click', () => {
+            document.getElementById('logoInput').click();
+        });
+
+        document.getElementById('logoInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                appState.logoBase64 = evt.target.result;
+                applyLogo();
+                saveState();
+                showToast('Custom MCA logo uploaded!');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('btnAddBudgetRow').addEventListener('click', () => {
+            appState.budgetItems.push({
+                particulars: '',
+                unit: 1,
+                cost: 0,
+                days: 1,
+                matches: 0
+            });
+            renderBudgetTable();
+            saveState();
+        });
+
+        document.getElementById('btnAddAppendixRow').addEventListener('click', () => {
+            appState.appendixItems.push({
+                name: '',
+                role: '',
+                ic: '',
+                phone: '',
+                accountNo: '',
+                bankName: 'Maybank',
+                amount: 0
+            });
+            renderAppendixTable();
+            saveState();
+        });
+
+        /* ==========================================================================
+           Editable Excel (.xlsx) Export with Embedded MCA Logo & Official Template Layout
+           ========================================================================== */
+        async function getMcaLogoPngBase64() {
+            // If user uploaded custom image, convert it cleanly to PNG base64
+            if (appState.logoBase64) {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width || 220;
+                        canvas.height = img.height || 265;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        resolve(canvas.toDataURL('image/png'));
+                    };
+                    img.onerror = () => resolve(null);
+                    img.src = appState.logoBase64;
+                });
+            }
+
+            // Convert the default transparent SVG MCA Logo into high-res PNG Base64 for ExcelJS
+            const svgEl = document.getElementById('mcaDefaultSvg');
+            const serializer = new XMLSerializer();
+            const svgStr = serializer.serializeToString(svgEl);
+            const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 440;
+                    canvas.height = 530;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, 440, 530);
+                    URL.revokeObjectURL(url);
+                    resolve(canvas.toDataURL('image/png'));
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    resolve(null);
+                };
+                img.src = url;
+            });
+        }
+
+        document.getElementById('btnExportExcel').addEventListener('click', async () => {
+            if (typeof ExcelJS === 'undefined') {
+                showToast('Excel generator library is still loading. Please try again in a second.');
+                return;
+            }
+
+            saveState();
+            const wb = new ExcelJS.Workbook();
+            wb.creator = 'Malaysian Cricket Association (MCA)';
+            wb.created = new Date();
+
+            const logoPngBase64 = await getMcaLogoPngBase64();
+            let logoImageId = null;
+            if (logoPngBase64) {
+                logoImageId = wb.addImage({
+                    base64: logoPngBase64,
+                    extension: 'png'
+                });
+            }
+
+            const borderThin = {
+                top: { style: 'thin', color: { argb: 'FF000000' } },
+                left: { style: 'thin', color: { argb: 'FF000000' } },
+                bottom: { style: 'thin', color: { argb: 'FF000000' } },
+                right: { style: 'thin', color: { argb: 'FF000000' } }
+            };
+
+            const borderDoubleBottom = {
+                top: { style: 'thin', color: { argb: 'FF000000' } },
+                left: { style: 'thin', color: { argb: 'FF000000' } },
+                bottom: { style: 'double', color: { argb: 'FF000000' } },
+                right: { style: 'thin', color: { argb: 'FF000000' } }
+            };
+
+            const headerFill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'FFD9E1F2' } // Classic MCA Excel soft blue-grey header fill
+            };
+
+            const totalFill = {
+                type: 'pattern',
+                pattern: 'solid',
+                fgColor: { argb: 'FFF2F2F2' }
+            };
+
+            // =========================================================================
+            // SHEET 1: BUDGET (Matches U12 BUDGETS Template Layout & Styling)
+            // =========================================================================
+            const ws1 = wb.addWorksheet('BUDGET', {
+                pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 1 }
+            });
+
+            ws1.columns = [
+                { width: 7 },   // A: No
+                { width: 44 },  // B: Particulars
+                { width: 10 },  // C: Unit
+                { width: 14 },  // D: Cost
+                { width: 10 },  // E: Days
+                { width: 18 },  // F: Total Matches
+                { width: 18 }   // G: Grand Total
+            ];
+
+            // Embed MCA Logo at Top Left (Columns A-B, Rows 1-4)
+            if (logoImageId !== null) {
+                ws1.addImage(logoImageId, {
+                    tl: { col: 0.25, row: 0.2 },
+                    ext: { width: 82, height: 96 }
+                });
+            }
+
+            // Letterhead Header Block (Centered across B1:G4)
+            ws1.getRow(1).height = 26;
+            ws1.getRow(2).height = 22;
+            ws1.getRow(3).height = 20;
+            ws1.getRow(4).height = 20;
+            ws1.getRow(5).height = 12;
+
+            ws1.mergeCells('B1:G1');
+            const cTitle = ws1.getCell('B1');
+            cTitle.value = 'MALAYSIAN CRICKET ASSOCIATION';
+            cTitle.font = { name: 'Calibri', size: 15, bold: true, color: { argb: 'FF000000' } };
+            cTitle.alignment = { vertical: 'middle', horizontal: 'center' };
+
+            ws1.mergeCells('B2:G2');
+            const cProg = ws1.getCell('B2');
+            cProg.value = (appState.programTitle || '').toUpperCase();
+            cProg.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF000000' } };
+            cProg.alignment = { vertical: 'middle', horizontal: 'center' };
+
+            ws1.mergeCells('B3:G3');
+            const cDate = ws1.getCell('B3');
+            cDate.value = `DATE : ${appState.programDate}`;
+            cDate.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } };
+            cDate.alignment = { vertical: 'middle', horizontal: 'center' };
+
+            ws1.mergeCells('B4:G4');
+            const cVenue = ws1.getCell('B4');
+            cVenue.value = `VENUE : ${appState.programVenue}`;
+            cVenue.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FF000000' } };
+            cVenue.alignment = { vertical: 'middle', horizontal: 'center' };
+
+            // Bottom border under letterhead
+            for (let col = 1; col <= 7; col++) {
+                ws1.getCell(5, col).border = { bottom: { style: 'medium', color: { argb: 'FF000000' } } };
+            }
+
+            ws1.getRow(6).height = 10;
+
+            // Table Header Row (Row 7)
+            const headerRowIdx = 7;
+            const headerRow = ws1.getRow(headerRowIdx);
+            headerRow.height = 28;
+            const headers1 = [
+                'NO',
+                'PARTICULARS',
+                'UNIT',
+                'COST (RM)',
+                'DAYS',
+                'TOTAL MATCHES\n(IF APPLICABLE)',
+                'GRAND TOTAL (RM)'
+            ];
+
+            headers1.forEach((hText, idx) => {
+                const cell = headerRow.getCell(idx + 1);
+                cell.value = hText;
+                cell.font = { name: 'Calibri', size: 10, bold: true, color: { argb: 'FF000000' } };
+                cell.fill = headerFill;
+                cell.border = borderThin;
+                cell.alignment = {
+                    vertical: 'middle',
+                    horizontal: idx === 1 ? 'left' : 'center',
+                    wrapText: true
+                };
+            });
+
+            // Budget Items Rows (Starting at Row 8)
+            const startRow = 8;
+            appState.budgetItems.forEach((item, i) => {
+                const rIdx = startRow + i;
+                const row = ws1.getRow(rIdx);
+                row.height = 22;
+
+                const unitVal = Number(item.unit) || 0;
+                const costVal = Number(item.cost) || 0;
+                const daysVal = Number(item.days) || 0;
+                const matchesVal = Number(item.matches) || 0;
+                const computedVal = calculateRowTotal(item);
+
+                row.getCell(1).value = i + 1;
+                row.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+                row.getCell(2).value = item.particulars;
+                row.getCell(2).alignment = { vertical: 'middle', horizontal: 'left', wrapText: true };
+
+                row.getCell(3).value = unitVal;
+                row.getCell(3).alignment = { vertical: 'middle', horizontal: 'center' };
+
+                row.getCell(4).value = costVal;
+                row.getCell(4).numFmt = '#,##0.00';
+                row.getCell(4).alignment = { vertical: 'middle', horizontal: 'right' };
+
+                row.getCell(5).value = daysVal;
+                row.getCell(5).alignment = { vertical: 'middle', horizontal: 'center' };
+
+                row.getCell(6).value = matchesVal > 0 ? matchesVal : '';
+                row.getCell(6).alignment = { vertical: 'middle', horizontal: 'center' };
+
+                // Live editable Excel formula with pre-calculated result
+                row.getCell(7).value = {
+                    formula: `C${rIdx}*D${rIdx}*E${rIdx}*IF(F${rIdx}>0,F${rIdx},1)`,
+                    result: computedVal
+                };
+                row.getCell(7).numFmt = '#,##0.00';
+                row.getCell(7).alignment = { vertical: 'middle', horizontal: 'right' };
+
+                for (let c = 1; c <= 7; c++) {
+                    const cell = row.getCell(c);
+                    cell.font = { name: 'Calibri', size: 10, bold: c === 7 };
+                    cell.border = borderThin;
+                }
+            });
+
+            const endRow = startRow + appState.budgetItems.length - 1;
+            const grandTotalRowIdx = endRow + 1;
+            const totalBudgetSum = appState.budgetItems.reduce((sum, it) => sum + calculateRowTotal(it), 0);
+
+            const gtRow = ws1.getRow(grandTotalRowIdx);
+            gtRow.height = 24;
+            ws1.mergeCells(`A${grandTotalRowIdx}:F${grandTotalRowIdx}`);
+            gtRow.getCell(1).value = 'GRAND TOTAL (RM)';
+            gtRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'right' };
+
+            gtRow.getCell(7).value = {
+                formula: `SUM(G${startRow}:G${endRow})`,
+                result: totalBudgetSum
+            };
+            gtRow.getCell(7).numFmt = '#,##0.00';
+            gtRow.getCell(7).alignment = { vertical: 'middle', horizontal: 'right' };
+
+            for (let c = 1; c <= 7; c++) {
+                const cell = gtRow.getCell(c);
+                cell.font = { name: 'Calibri', size: 11, bold: true };
+                cell.fill = totalFill;
+                cell.border = borderDoubleBottom;
+            }
+
+            // Signatories Block (Prepared by & Approved by)
+            const sigStart = grandTotalRowIdx + 3;
+            ws1.getCell(`B${sigStart}`).value = 'Prepared by:';
+            ws1.getCell(`B${sigStart}`).font = { name: 'Calibri', size: 10, bold: true };
+
+            ws1.getCell(`E${sigStart}`).value = 'Approved by:';
+            ws1.getCell(`E${sigStart}`).font = { name: 'Calibri', size: 10, bold: true };
+
+            ws1.getRow(sigStart + 1).height = 28;
+            ws1.getRow(sigStart + 2).height = 24;
+
+            ws1.getCell(`B${sigStart + 3}`).value = '____________________________________';
+            ws1.getCell(`E${sigStart + 3}`).value = '____________________________________';
+
+            ws1.getCell(`B${sigStart + 4}`).value = appState.preparedName;
+            ws1.getCell(`B${sigStart + 4}`).font = { name: 'Calibri', size: 10, bold: true };
+            ws1.getCell(`E${sigStart + 4}`).value = appState.approvedName;
+            ws1.getCell(`E${sigStart + 4}`).font = { name: 'Calibri', size: 10, bold: true };
+
+            ws1.getCell(`B${sigStart + 5}`).value = appState.preparedDesignation;
+            ws1.getCell(`B${sigStart + 5}`).font = { name: 'Calibri', size: 10 };
+            ws1.getCell(`E${sigStart + 5}`).value = appState.approvedDesignation;
+            ws1.getCell(`E${sigStart + 5}`).font = { name: 'Calibri', size: 10 };
+
+            ws1.getCell(`B${sigStart + 6}`).value = appState.preparedDate;
+            ws1.getCell(`B${sigStart + 6}`).font = { name: 'Calibri', size: 10 };
+            ws1.getCell(`E${sigStart + 6}`).value = appState.approvedDate;
+            ws1.getCell(`E${sigStart + 6}`).font = { name: 'Calibri', size: 10 };
+
+            // =========================================================================
+            // SHEET 2: APPENDIX (Allowance & Bank Disbursement Schedule)
+            // =========================================================================
+            const ws2 = wb.addWorksheet('APPENDIX', {
+                pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 1 }
+            });
+
+            ws2.columns = [
+                { width: 7 },   // A: No
+                { width: 30 },  // B: Name
+                { width: 22 },  // C: Role / Position
+                { width: 18 },  // D: IC No
+                { width: 16 },  // E: Phone No
+                { width: 20 },  // F: Bank Account No
+                { width: 20 },  // G: Bank Name
+                { width: 18 }   // H: Payment Amount
+            ];
+
+            if (logoImageId !== null) {
+                ws2.addImage(logoImageId, {
+                    tl: { col: 0.25, row: 0.2 },
+                    ext: { width: 75, height: 88 }
+                });
+            }
+
+            ws2.getRow(1).height = 24;
+            ws2.getRow(2).height = 20;
+            ws2.getRow(3).height = 18;
+            ws2.getRow(4).height = 12;
+
+            ws2.mergeCells('B1:H1');
+            ws2.getCell('B1').value = 'MALAYSIAN CRICKET ASSOCIATION - BUDGET APPENDIX';
+            ws2.getCell('B1').font = { name: 'Calibri', size: 14, bold: true };
+            ws2.getCell('B1').alignment = { vertical: 'middle', horizontal: 'center' };
+
+            ws2.mergeCells('B2:H2');
+            ws2.getCell('B2').value = (appState.programTitle || '').toUpperCase();
+            ws2.getCell('B2').font = { name: 'Calibri', size: 11, bold: true };
+            ws2.getCell('B2').alignment = { vertical: 'middle', horizontal: 'center' };
+
+            ws2.mergeCells('B3:H3');
+            ws2.getCell('B3').value = `DATE: ${appState.programDate}   |   VENUE: ${appState.programVenue}`;
+            ws2.getCell('B3').font = { name: 'Calibri', size: 10, bold: true };
+            ws2.getCell('B3').alignment = { vertical: 'middle', horizontal: 'center' };
+
+            const appHeaderRow = ws2.getRow(5);
+            appHeaderRow.height = 26;
+            const headers2 = [
+                'NO',
+                'NAME',
+                'ROLE / POSITION',
+                'IC / PASSPORT NO.',
+                'PHONE NO.',
+                'BANK ACCOUNT NO.',
+                'BANK NAME',
+                'AMOUNT (RM)'
+            ];
+
+            headers2.forEach((hText, idx) => {
+                const cell = appHeaderRow.getCell(idx + 1);
+                cell.value = hText;
+                cell.font = { name: 'Calibri', size: 10, bold: true };
+                cell.fill = headerFill;
+                cell.border = borderThin;
+                cell.alignment = {
+                    vertical: 'middle',
+                    horizontal: idx === 1 || idx === 2 ? 'left' : 'center',
+                    wrapText: true
+                };
+            });
+
+            const appStartRow = 6;
+            appState.appendixItems.forEach((p, i) => {
+                const rIdx = appStartRow + i;
+                const row = ws2.getRow(rIdx);
+                row.height = 21;
+                const amt = Number(p.amount) || 0;
+
+                row.getCell(1).value = i + 1;
+                row.getCell(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+                row.getCell(2).value = p.name;
+                row.getCell(2).alignment = { vertical: 'middle', horizontal: 'left' };
+
+                row.getCell(3).value = p.role;
+                row.getCell(3).alignment = { vertical: 'middle', horizontal: 'left' };
+
+                row.getCell(4).value = p.ic;
+                row.getCell(4).alignment = { vertical: 'middle', horizontal: 'center' };
+
+                row.getCell(5).value = p.phone || '';
+                row.getCell(5).alignment = { vertical: 'middle', horizontal: 'center' };
+
+                row.getCell(6).value = p.accountNo;
+                row.getCell(6).alignment = { vertical: 'middle', horizontal: 'center' };
+
+                row.getCell(7).value = p.bankName;
+                row.getCell(7).alignment = { vertical: 'middle', horizontal: 'center' };
+
+                row.getCell(8).value = amt;
+                row.getCell(8).numFmt = '#,##0.00';
+                row.getCell(8).alignment = { vertical: 'middle', horizontal: 'right' };
+
+                for (let c = 1; c <= 8; c++) {
+                    const cell = row.getCell(c);
+                    cell.font = { name: 'Calibri', size: 10, bold: c === 8 };
+                    cell.border = borderThin;
+                }
+            });
+
+            const appEndRow = appStartRow + appState.appendixItems.length - 1;
+            const appTotalRowIdx = appEndRow + 1;
+            const totalAppSum = appState.appendixItems.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+
+            const appGtRow = ws2.getRow(appTotalRowIdx);
+            appGtRow.height = 24;
+            ws2.mergeCells(`A${appTotalRowIdx}:G${appTotalRowIdx}`);
+            appGtRow.getCell(1).value = 'TOTAL APPENDIX DISBURSEMENT (RM)';
+            appGtRow.getCell(1).alignment = { vertical: 'middle', horizontal: 'right' };
+
+            appGtRow.getCell(8).value = {
+                formula: `SUM(H${appStartRow}:H${appEndRow})`,
+                result: totalAppSum
+            };
+            appGtRow.getCell(8).numFmt = '#,##0.00';
+            appGtRow.getCell(8).alignment = { vertical: 'middle', horizontal: 'right' };
+
+            for (let c = 1; c <= 8; c++) {
+                const cell = appGtRow.getCell(c);
+                cell.font = { name: 'Calibri', size: 11, bold: true };
+                cell.fill = totalFill;
+                cell.border = borderDoubleBottom;
+            }
+
+            // Generate and trigger download
+            const buffer = await wb.xlsx.writeBuffer();
+            const blob = new Blob([buffer], {
+                type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+            });
+            const safeTitle = (appState.programTitle || 'MCA_BUDGET').replace(/[^a-z0-9]/gi, '_').substring(0, 35);
+            saveAs(blob, `${safeTitle}_MCA.xlsx`);
+            showToast('Official MCA Excel (.xlsx) with embedded logo generated!');
+        });
+
+        /* ==========================================================================
+           Online & Offline Sharing Logic
+           ========================================================================== */
+        const shareModal = document.getElementById('shareModal');
+
+        document.getElementById('btnShareModal').addEventListener('click', () => {
+            saveState();
+            // Create shareable URL hash without massive base64 image to keep URL clean
+            const sharePayload = { ...appState, logoBase64: '' };
+            const encoded = btoa(encodeURIComponent(JSON.stringify(sharePayload)));
+            const shareUrl = `${window.location.origin}${window.location.pathname}#data=${encoded}`;
+            document.getElementById('shareUrlInput').value = shareUrl;
+            shareModal.classList.add('open');
+        });
+
+        document.getElementById('btnCloseModal').addEventListener('click', () => {
+            shareModal.classList.remove('open');
+        });
+
+        shareModal.addEventListener('click', (e) => {
+            if (e.target === shareModal) shareModal.classList.remove('open');
+        });
+
+        document.getElementById('btnCopyUrl').addEventListener('click', () => {
+            const urlInput = document.getElementById('shareUrlInput');
+            urlInput.select();
+            urlInput.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Online share link copied to clipboard!');
+        });
+
+        // Offline JSON Export
+        document.getElementById('btnDownloadJson').addEventListener('click', () => {
+            saveState();
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `MCA_Budget_Backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Offline budget data file downloaded!');
+        });
+
+        // Offline JSON Import
+        document.getElementById('importJsonInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const parsed = JSON.parse(evt.target.result);
+                    if (parsed && Array.isArray(parsed.budgetItems)) {
+                        appState = { ...defaultState, ...parsed };
+                        populateFormFields();
+                        renderBudgetTable();
+                        renderAppendixTable();
+                        saveState();
+                        shareModal.classList.remove('open');
+                        showToast('Offline budget file loaded successfully!');
+                    } else {
+                        showToast('Invalid MCA budget file format.');
+                    }
+                } catch (err) {
+                    showToast('Error reading JSON file.');
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        /* ==========================================================================
+           Initialization & Hydration (URL Hash -> LocalStorage -> Default)
+           ========================================================================== */
+        function populateFormFields() {
+            document.getElementById('programTitle').value = appState.programTitle || '';
+            document.getElementById('programDate').value = appState.programDate || '';
+            document.getElementById('programVenue').value = appState.programVenue || '';
+            document.getElementById('preparedName').value = appState.preparedName || '';
+            document.getElementById('preparedDesignation').value = appState.preparedDesignation || '';
+            document.getElementById('preparedDate').value = appState.preparedDate || '';
+            document.getElementById('approvedName').value = appState.approvedName || '';
+            document.getElementById('approvedDesignation').value = appState.approvedDesignation || '';
+            document.getElementById('approvedDate').value = appState.approvedDate || '';
+            applyLogo();
+        }
+
+        document.getElementById('btnResetData').addEventListener('click', () => {
+            appState = JSON.parse(JSON.stringify(defaultState));
+            localStorage.removeItem(STORAGE_KEY);
+            window.history.replaceState(null, '', window.location.pathname);
+            populateFormFields();
+            renderBudgetTable();
+            renderAppendixTable();
+            showToast('Template reset to default MCA values.');
+        });
+
+        // Auto-save header & signatory fields on typing
+        ['programTitle', 'programDate', 'programVenue',
+         'preparedName', 'preparedDesignation', 'preparedDate',
+         'approvedName', 'approvedDesignation', 'approvedDate'].forEach(id => {
+            document.getElementById(id).addEventListener('input', saveState);
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check URL hash first (Online Shared Link)
+            const hash = window.location.hash;
+            if (hash && hash.startsWith('#data=')) {
+                try {
+                    const decoded = JSON.parse(decodeURIComponent(atob(hash.replace('#data=', ''))));
+                    appState = { ...defaultState, ...decoded };
+                    showToast('Loaded shared budget proposal!');
+                } catch (e) {
+                    console.error('Failed to parse shared URL data', e);
+                }
+            } else {
+                // Fallback to LocalStorage (Offline persistence)
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    try {
+                        appState = { ...defaultState, ...JSON.parse(saved) };
+                    } catch (e) {
+                        console.error('Failed to parse saved state', e);
+                    }
+                }
+            }
+
+            populateFormFields();
+            renderBudgetTable();
+            renderAppendixTable();
+        });
+    </script>
+</body>
+</html>
